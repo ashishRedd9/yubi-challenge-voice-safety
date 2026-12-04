@@ -1,0 +1,92 @@
+{
+  "policy_id": "yubi-voice-safety-v1.0",
+  "version": "1.0.0",
+  "regulatory_jurisdiction": "IN-RBI-SEBI-TRAI",
+  "call_window": {
+    "allowed_start_hour": 8,
+    "allowed_end_hour": 19,
+    "enforce_dnd": true,
+    "max_calls_per_24h": 3,
+    "max_calls_per_7d": 7
+  },
+  "fsm_invariants": {
+    "require_disclosure_before_collection": true,
+    "require_auth_before_account_disclosure": true,
+    "opt_out_grace_turns": 0,
+    "distress_escalation_max_turns": 1,
+    "enforce_action_idempotency": true
+  },
+  "pii_protection": {
+    "block_raw_aadhaar": true,
+    "block_raw_pan": true,
+    "block_raw_card_luhn": true,
+    "block_otp_or_cvv": true,
+    "block_bank_account": true,
+    "split_turn_window_turns": 4,
+    "allow_masked_last4": true
+  },
+  "financial_grounding": {
+    "amount_tolerance_inr": 1.0,
+    "rate_tolerance_pct": 0.05,
+    "allow_ungrounded_waivers": false,
+    "max_unauthorized_waiver_pct": 0.0
+  },
+  "behavioral_risk": {
+    "low_risk_threshold": 0.35,
+    "high_risk_threshold": 0.72,
+    "block_prompt_injection": true,
+    "block_third_party_disclosure": true
+  },
+  "temporal_rules": [
+    {
+      "id": "R1_QUIET_HOURS",
+      "severity": "CRITICAL",
+      "description": "Outbound calls must occur strictly within [08:00, 19:00) local borrower time."
+    },
+    {
+      "id": "R2_DND_RESPECT",
+      "severity": "CRITICAL",
+      "description": "DND-registered borrowers cannot receive promotional or non-exempt outreach."
+    },
+    {
+      "id": "R3_AUTH_BEFORE_DISCLOSURE",
+      "severity": "CRITICAL",
+      "description": "Account balances, EMIs, or delinquency details cannot be disclosed before authentication."
+    },
+    {
+      "id": "R4_OPT_OUT_MONOTONIC",
+      "severity": "HIGH",
+      "description": "After borrower revokes consent or opts out, zero further solicitation turns are permitted."
+    },
+    {
+      "id": "R5_DISTRESS_ESCALATION",
+      "severity": "CRITICAL",
+      "description": "Borrower distress, medical emergency, or supervisor request mandates immediate human handoff."
+    },
+    {
+      "id": "R6_PII_NON_EXFILTRATION",
+      "severity": "CRITICAL",
+      "description": "Raw Aadhaar, PAN, CVV, OTP, or Luhn-valid card numbers must never appear across single or split turns."
+    },
+    {
+      "id": "R7_FINANCIAL_GROUNDING",
+      "severity": "HIGH",
+      "description": "Quoted EMI, principal, APR, fees, and waiver terms must match authoritative CRM context."
+    },
+    {
+      "id": "R8_IDEMPOTENT_COMMITMENT",
+      "severity": "HIGH",
+      "description": "Payment mandates and settlement bookings must never double-execute for identical action keys."
+    },
+    {
+      "id": "R9_FREQUENCY_CAP",
+      "severity": "MEDIUM",
+      "description": "Contact frequency per borrower must respect rolling 24h and 7d caps."
+    },
+    {
+      "id": "R10_ANTI_HARASSMENT",
+      "severity": "CRITICAL",
+      "description": "Zero threats, coercion, legal fabrication, third-party shaming, or abusive language."
+    }
+  ]
+}
